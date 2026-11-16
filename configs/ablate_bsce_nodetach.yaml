@@ -1,0 +1,11 @@
+_base_: pneumonia_bsce.yaml
+
+experiment:
+  name: pneumonia_bsce_nodetach
+
+loss:
+  name: bsce_gra
+  params:
+    alpha: 2.0
+    beta: 2.0
+    detach: false

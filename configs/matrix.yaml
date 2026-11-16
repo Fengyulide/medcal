@@ -1,0 +1,40 @@
+# P0 main matrix: 3 losses x 3 seeds, plus the stop-gradient ablation.
+# P1 runs (capacity control, corruptions, DermaMNIST) are added after the Day 4
+# go/no-go check described in the weekly plan.
+runs:
+  - id: M1
+    config: pneumonia_ce.yaml
+    seed: 0
+  - id: M2
+    config: pneumonia_ce.yaml
+    seed: 1
+  - id: M3
+    config: pneumonia_ce.yaml
+    seed: 2
+  - id: M4
+    config: pneumonia_focal.yaml
+    seed: 0
+  - id: M5
+    config: pneumonia_focal.yaml
+    seed: 1
+  - id: M6
+    config: pneumonia_focal.yaml
+    seed: 2
+  - id: M7
+    config: pneumonia_bsce.yaml
+    seed: 0
+  - id: M8
+    config: pneumonia_bsce.yaml
+    seed: 1
+  - id: M9
+    config: pneumonia_bsce.yaml
+    seed: 2
+  - id: A1
+    config: ablate_bsce_nodetach.yaml
+    seed: 0
+  - id: A2
+    config: ablate_bsce_nodetach.yaml
+    seed: 1
+  - id: A3
+    config: ablate_bsce_nodetach.yaml
+    seed: 2

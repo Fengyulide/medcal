@@ -1,0 +1,10 @@
+_base_: base.yaml
+
+experiment:
+  name: pneumonia_focal
+
+loss:
+  name: focal
+  params:
+    gamma: 2.0
+    alpha: 1.0

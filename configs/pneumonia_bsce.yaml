@@ -1,0 +1,11 @@
+_base_: base.yaml
+
+experiment:
+  name: pneumonia_bsce
+
+loss:
+  name: bsce_gra
+  params:
+    alpha: 2.0  # TODO: confirm against paper Sec. 4 before the main matrix
+    beta: 2.0
+    detach: true
