@@ -1,0 +1,7 @@
+_base_: pneumonia_preflight.yaml
+
+experiment:
+  name: pneumonia_ce_preflight_no_workers
+
+data:
+  num_workers: 0

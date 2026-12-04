@@ -1,0 +1,14 @@
+_base_: pneumonia_ce.yaml
+
+experiment:
+  name: pneumonia_ce_smoke
+  output_dir: results/smoke
+
+data:
+  download: false
+  num_workers: 0
+
+training:
+  epochs: 1
+  batch_size: 32
+  amp: true

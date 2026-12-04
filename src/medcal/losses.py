@@ -1,8 +1,26 @@
 from __future__ import annotations
 
+from collections.abc import Callable
+from functools import partial
+from typing import Any
+
 import torch
 import torch.nn.functional as F
 from torch import Tensor
+
+LossFn = Callable[[Tensor, Tensor], Tensor]
+
+
+def build_loss(name: str, params: dict[str, Any] | None = None) -> LossFn:
+    """Return a ``(logits, targets) -> loss`` callable from a config entry."""
+    params = dict(params or {})
+    if name == "ce":
+        return F.cross_entropy
+    if name == "focal":
+        return partial(focal_loss, **params)
+    if name == "bsce_gra":
+        return partial(bsce_gra_loss, **params)
+    raise ValueError(f"Unknown loss: {name}")
 
 
 def ugbs(

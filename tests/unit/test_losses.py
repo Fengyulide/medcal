@@ -1,7 +1,8 @@
+import pytest
 import torch
 import torch.nn.functional as F
 
-from medcal.losses import bsce_gra_loss, focal_loss, ugbs
+from medcal.losses import bsce_gra_loss, build_loss, focal_loss, ugbs
 
 
 def test_ugbs_matches_hand_computed_value():
@@ -38,3 +39,22 @@ def _grad_norm(detach: bool) -> torch.Tensor:
 
 def test_detach_changes_gradient():
     assert not torch.allclose(_grad_norm(True), _grad_norm(False))
+
+
+def test_build_loss_accepts_every_configured_loss():
+    logits = torch.randn(6, 2)
+    targets = torch.tensor([0, 1, 0, 1, 0, 1])
+    configs = {
+        "ce": {},
+        "focal": {"gamma": 2.0, "alpha": 1.0},
+        "bsce_gra": {"alpha": 2.0, "beta": 4.0, "detach": True},
+    }
+    for name, params in configs.items():
+        loss = build_loss(name, params)(logits, targets)
+        assert loss.ndim == 0
+        assert torch.isfinite(loss)
+
+
+def test_build_loss_rejects_unknown_name():
+    with pytest.raises(ValueError):
+        build_loss("mse")

@@ -12,6 +12,7 @@ import torch
 def seed_everything(seed: int) -> None:
     """Seed Python, NumPy, PyTorch and CUDA for reproducible runs."""
     os.environ["PYTHONHASHSEED"] = str(seed)
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)

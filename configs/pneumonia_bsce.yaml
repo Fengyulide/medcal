@@ -6,6 +6,6 @@ experiment:
 loss:
   name: bsce_gra
   params:
-    alpha: 2.0  # TODO: confirm against paper Sec. 4 before the main matrix
-    beta: 2.0
+    alpha: 2.0  # norm order, paper beta
+    beta: 4.0  # exponent, paper gamma
     detach: true

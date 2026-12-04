@@ -1,0 +1,43 @@
+experiment:
+  name: pneumonia_bsce
+  seed: 2
+  output_dir: results/raw
+data:
+  dataset: pneumoniamnist
+  size: 64
+  num_classes: 2
+  download: true
+  raw_dir: data/raw
+  split_file: data/splits/pneumonia.json
+  calib_fraction: 0.15
+  split_seed: 2026
+  num_workers: 0
+  augmentation: none
+  normalize:
+    mean: null
+    std: null
+model:
+  name: resnet18
+  pretrained: false
+training:
+  epochs: 100
+  batch_size: 128
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  early_stopping: false
+  amp: false
+loss:
+  name: bsce_gra
+  params:
+    alpha: 2.0
+    beta: 4.0
+    detach: true
+calibration:
+  method: temperature
+  fit_split: calib
+evaluation:
+  num_bins: 15
+  bootstrap_samples: 1000
+  confidence_level: 0.95

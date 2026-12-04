@@ -11,8 +11,8 @@
 | 发表 | CVPR 2025 |
 | 论文链接 | TODO |
 | 官方代码 | <https://github.com/Jinxu-Lin/BSCE-GRA> |
-| 固定 commit | TODO |
-| 许可证 | TODO（移植前核对） |
+| 固定 commit | `659f0dcc0b30205a3cbfaec5f7fb0fd025c60de8`（2024-11-14） |
+| 许可证 | MIT（Copyright (c) 2020 Torr Vision Group） |
 
 ## 2. 问题
 
@@ -28,8 +28,10 @@
 ugBS(p, y) = ( sum_c |p_c - y_c|^alpha )^(beta / alpha)
 ```
 
-- `alpha`、`beta` 的论文取值：TODO（核对 Sec. 4 与附录）
-- 特定取值如何退化为经典 Brier Score：TODO
+- `alpha`、`beta` 的论文取值：norm `p = 2`，指数 `gamma = 4`；对应本仓库
+  `alpha = 2.0`、`beta = 4.0`（上游参数名为 `norm` 与 `gamma`）
+- 特定取值如何退化为经典 Brier Score：当 `alpha = 2`、`beta = 2` 时，
+  `ugBS(p, y) = ||p - y||_2^2 = sum_c (p_c - y_c)^2`
 
 ### 3.2 BSCE-GRA
 
@@ -37,8 +39,9 @@ ugBS(p, y) = ( sum_c |p_c - y_c|^alpha )^(beta / alpha)
 L_BSCE-GRA = mean( stopgrad(ugBS(p, y)) * CE(z, y) )
 ```
 
-- stop-gradient 的作用：TODO
-- 若不对权重 detach，梯度会多出哪一项：TODO
+- stop-gradient 的作用：把每个样本的权重当作常数，梯度只经过 CE 项回传
+- 若不对权重 detach，梯度会多出哪一项：`CE(z, y) * d ugBS(p, y) / dz`，
+  即同时把加权函数本身当作优化目标
 - 实现中最容易错的三处：`detach` 位置、`pow`/`sum` 顺序、`eps` 放在开方之前
 
 ## 4. 实验设置（论文原设置）
@@ -71,5 +74,6 @@ L_BSCE-GRA = mean( stopgrad(ugBS(p, y)) * CE(z, y) )
 ## 7. 局限与本课程缩减
 
 - TODO：论文局限
-- 本课程：单一二分类数据集、64×64、固定预算、无几何增强、无临床验证
+- 本课程：单一二分类数据集、64×64、固定预算、无几何增强、无临床验证；
+  损失取 batch 均值，上游默认对 batch 求和
 - 结论措辞：只写“在该公开基准上的表现”，不写“可用于诊断”

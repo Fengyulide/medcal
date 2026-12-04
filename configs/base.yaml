@@ -12,7 +12,7 @@ data:
   split_file: data/splits/pneumonia.json
   calib_fraction: 0.15
   split_seed: 2026
-  num_workers: 4
+  num_workers: 0
   augmentation: none
   normalize:
     mean: null
