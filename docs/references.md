@@ -4,8 +4,16 @@
 
 1. Lin et al. *Uncertainty Weighted Gradients for Model Calibration.* CVPR 2025.
    - 官方代码：<https://github.com/Jinxu-Lin/BSCE-GRA>
+   - 固定 commit：`659f0dcc0b30205a3cbfaec5f7fb0fd025c60de8`（2024-11-14）
+   - 许可证：MIT（Copyright (c) 2020 Torr Vision Group）
+   - 阅读快照位于仓库外 `D:\Work\DL\upstream\BSCE-GRA`，不提交
    - 重点阅读：Sec. 4、stop-gradient 实现、主结果表
-   - 移植代码前核对许可证，并记录 commit 与修改内容
+   - 关键实现：`Losses/brier_score.py` 的 `BSCELossGra`，权重为
+     `torch.norm(target_one_hot - pt, p=norm, dim=1) ** gamma`，并用
+     `with torch.no_grad():` 实现 stop-gradient
+   - 参数对应：本仓库 `alpha` = 上游 `norm` = 2.0，`beta` = 上游 `gamma` = 4.0
+   - 已知差异：上游默认 `size_average=False`（对 batch 求和），本仓库取
+     batch 均值；两者相差一个依赖批大小的常数因子，写论文时需注明
 
 ## 数据
 

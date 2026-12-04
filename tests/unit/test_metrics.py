@@ -6,6 +6,7 @@ from medcal.metrics import (
     aurc,
     auroc,
     brier_score,
+    compute_metrics,
     expected_calibration_error,
     macro_f1,
     nll,
@@ -94,3 +95,22 @@ def test_aurc_matches_hand_computed_trapezoid():
 def test_metrics_reject_mismatched_lengths():
     with pytest.raises(ValueError, match="same number of samples"):
         accuracy(np.array([[0.8, 0.2]]), np.array([0, 1]))
+
+
+def test_compute_metrics_returns_all_main_table_entries():
+    probs = np.array([[1.0, 0.0], [0.0, 1.0]])
+    labels = np.array([0, 1])
+    metrics = compute_metrics(probs, labels, n_bins=15)
+
+    assert set(metrics) == {
+        "accuracy",
+        "auroc",
+        "macro_f1",
+        "nll",
+        "brier",
+        "ece",
+        "ece_bin_counts",
+    }
+    assert metrics["accuracy"] == pytest.approx(1.0)
+    assert metrics["ece"] == pytest.approx(0.0)
+    assert len(metrics["ece_bin_counts"]) == 15

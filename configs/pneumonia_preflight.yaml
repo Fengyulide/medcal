@@ -1,0 +1,12 @@
+_base_: pneumonia_ce.yaml
+
+experiment:
+  name: pneumonia_ce_preflight
+  output_dir: results/smoke
+
+data:
+  download: false
+  num_workers: 4
+
+training:
+  epochs: 1

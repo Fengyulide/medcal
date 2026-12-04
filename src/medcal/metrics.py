@@ -92,6 +92,24 @@ def expected_calibration_error(
     return float(ece_value), counts
 
 
+def compute_metrics(
+    probs: ArrayLike,
+    labels: ArrayLike,
+    n_bins: int = 15,
+) -> dict[str, float | list[int]]:
+    """All main-table metrics for one set of predictions."""
+    ece_value, bin_counts = expected_calibration_error(probs, labels, n_bins=n_bins)
+    return {
+        "accuracy": accuracy(probs, labels),
+        "auroc": auroc(probs, labels),
+        "macro_f1": macro_f1(probs, labels),
+        "nll": nll(probs, labels),
+        "brier": brier_score(probs, labels),
+        "ece": ece_value,
+        "ece_bin_counts": bin_counts,
+    }
+
+
 def risk_coverage(
     probs: ArrayLike,
     labels: ArrayLike,
