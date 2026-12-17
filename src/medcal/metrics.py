@@ -21,28 +21,28 @@ def _as_arrays(probs: ArrayLike, labels: ArrayLike) -> tuple[FloatArray, IntArra
 
 
 def accuracy(probs: ArrayLike, labels: ArrayLike) -> float:
-    """Top-1 accuracy."""
+    """计算 Top-1 准确率。"""
     probs_array, labels_array = _as_arrays(probs, labels)
     predictions = probs_array.argmax(axis=1)
     return float((predictions == labels_array).mean())
 
 
 def macro_f1(probs: ArrayLike, labels: ArrayLike) -> float:
-    """Macro-averaged F1 score."""
+    """计算宏平均 F1 分数。"""
     probs_array, labels_array = _as_arrays(probs, labels)
     predictions = probs_array.argmax(axis=1)
     return float(f1_score(labels_array, predictions, average="macro"))
 
 
 def nll(probs: ArrayLike, labels: ArrayLike, eps: float = 1e-12) -> float:
-    """Negative log-likelihood of the true class."""
+    """计算真实类别的负对数似然。"""
     probs_array, labels_array = _as_arrays(probs, labels)
     true_probs = probs_array[np.arange(labels_array.size), labels_array]
     return float(-np.log(np.clip(true_probs, eps, 1.0)).mean())
 
 
 def brier_score(probs: ArrayLike, labels: ArrayLike) -> float:
-    """Multiclass Brier score."""
+    """计算多分类 Brier 分数。"""
     probs_array, labels_array = _as_arrays(probs, labels)
     onehot = np.zeros_like(probs_array)
     onehot[np.arange(labels_array.size), labels_array] = 1.0
@@ -50,7 +50,7 @@ def brier_score(probs: ArrayLike, labels: ArrayLike) -> float:
 
 
 def auroc(probs: ArrayLike, labels: ArrayLike) -> float:
-    """AUROC for binary data; macro one-vs-rest AUROC for multiclass data."""
+    """计算 AUROC，多分类采用一对其余的宏平均。"""
     probs_array, labels_array = _as_arrays(probs, labels)
     if probs_array.shape[1] == 2:
         return float(roc_auc_score(labels_array, probs_array[:, 1]))
@@ -69,11 +69,10 @@ def expected_calibration_error(
     labels: ArrayLike,
     n_bins: int = 15,
 ) -> tuple[float, list[int]]:
-    """Equal-width ECE and the sample count in every bin.
+    """计算等宽分箱 ECE，并返回每个箱的样本数。
 
-    The bins are ``(bins[i], bins[i + 1]]``. For binary classification the
-    maximum probability is at least 0.5, so most low-confidence bins are empty;
-    callers must report ``bin_counts`` alongside the ECE value.
+    分箱采用左开右闭区间 ``(bins[i], bins[i + 1]]``。二分类的最大概率至少为 0.5，
+    低置信度区间大多为空，因此报告 ECE 时同时列出 ``bin_counts``。
     """
     probs_array, labels_array = _as_arrays(probs, labels)
     confidence = probs_array.max(axis=1)
@@ -97,7 +96,7 @@ def compute_metrics(
     labels: ArrayLike,
     n_bins: int = 15,
 ) -> dict[str, float | list[int]]:
-    """All main-table metrics for one set of predictions."""
+    """计算一组预测对应的主结果表指标。"""
     ece_value, bin_counts = expected_calibration_error(probs, labels, n_bins=n_bins)
     return {
         "accuracy": accuracy(probs, labels),
@@ -114,10 +113,9 @@ def risk_coverage(
     probs: ArrayLike,
     labels: ArrayLike,
 ) -> tuple[FloatArray, FloatArray]:
-    """Risk-coverage curve obtained by sorting samples by confidence.
+    """按置信度从高到低排序，计算风险–覆盖率曲线。
 
-    Coverage increases from ``1/n`` to ``1``; risk is the cumulative error rate
-    among the accepted samples.
+    覆盖率从 ``1/n`` 增至 ``1``，风险为已接受样本的累计错误率。
     """
     probs_array, labels_array = _as_arrays(probs, labels)
     confidence = probs_array.max(axis=1)
@@ -131,6 +129,6 @@ def risk_coverage(
 
 
 def aurc(probs: ArrayLike, labels: ArrayLike) -> float:
-    """Area under the risk-coverage curve, integrated over coverage."""
+    """沿覆盖率积分，计算风险–覆盖率曲线下面积。"""
     coverage, risk = risk_coverage(probs, labels)
     return float(np.sum(0.5 * (risk[1:] + risk[:-1]) * np.diff(coverage)))

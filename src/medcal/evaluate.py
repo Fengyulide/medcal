@@ -1,4 +1,4 @@
-"""Fit temperature on calibration data and score a frozen checkpoint."""
+"""在校准集拟合温度，并评估已冻结的模型检查点。"""
 
 from __future__ import annotations
 
@@ -20,10 +20,10 @@ COVERAGES = (0.8, 0.9, 1.0)
 
 
 def fit_temperature(logits: Tensor, labels: Tensor) -> float:
-    """Minimize calibration NLL over bounded positive inverse temperatures."""
+    """在有界的正倒数温度区间内最小化校准集的 NLL。"""
     logits = logits.detach().double().numpy()
     targets = labels.numpy()
-    # NLL is convex in inverse temperature. Bisect its derivative.
+    # NLL 关于倒数温度是凸函数，因此用二分法查找导数的零点。
     lower, upper = 0.01, 100.0
     true_logits = logits[np.arange(len(targets)), targets]
     for _ in range(50):
@@ -54,7 +54,7 @@ def _predict_run(run_dir: Path, split: str) -> tuple[Tensor, Tensor, int]:
 
 
 def calibrate_run(run_dir: Path) -> Path:
-    """Fit temperature and confidence thresholds with calibration labels only."""
+    """仅使用校准集标签拟合温度和置信度阈值。"""
     logits, labels, _ = _predict_run(run_dir, "calib")
     temperature = fit_temperature(logits, labels)
     thresholds = {}
@@ -78,7 +78,7 @@ def calibrate_run(run_dir: Path) -> Path:
 
 
 def evaluate_run(run_dir: Path, split: str) -> Path:
-    """Report ranked selective risk and the realized risk at frozen thresholds."""
+    """报告按置信度排序的选择性风险，以及固定阈值下实际达到的风险。"""
     if split not in {"val", "test"}:
         raise ValueError(f"Invalid evaluation split: {split}")
     calibration = json.loads((run_dir / "calibration.json").read_text(encoding="utf-8"))

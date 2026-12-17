@@ -4,7 +4,7 @@
 
 MedCal 在 MedMNIST 上复现 **BSCE-GRA** 的梯度校准方法，并评估「低置信度转人工」的选择性预测风险。研究的核心不是准确率，而是**置信度是否可信**：如果 BSCE-GRA 的准确率与 CE 持平而 ECE 明显更低，这本身就是一次成功的复现。
 
-> 当前状态：Day 1 脚手架。配置加载、随机种子、BSCE-GRA/Focal 损失和核心指标已实现；数据管道、训练入口、校准与绘图会在 Day 2–3 补齐。
+课程实验包含 12 组训练，以及类别级校准、置信分数比较、配对 Bootstrap 和官方 PneumoniaMNIST-C 的 64×64 适配评估。
 
 ## 研究问题与假设
 
@@ -40,15 +40,14 @@ medcal/
 │   └── splits/                   # 划分索引 json，提交
 ├── docs/
 │   ├── architecture.md           # 流水线与模块职责
-│   ├── experiments.md            # 实验记录模板
-│   ├── paper_card.md             # 一页论文结构卡
+│   ├── experiments.md            # 实验记录与结果位置
+│   ├── excellent_extensions.md   # 拓展实验与复现命令
 │   ├── protocol.md               # 实验协议（冻结）
 │   └── references.md             # 论文、数据与第三方代码
 ├── notebooks/                    # 探索性分析，不承载核心实现
-├── paper/                        # 报告与图表
 ├── results/
 │   ├── raw/                      # 每次 run 一个目录
-│   └── tables/                   # 由 aggregate.py 生成的主表
+│   └── tables/                   # 主表、拓展实验结果与图表
 ├── scripts/                      # 数据、批量运行、汇总与绘图入口
 ├── src/medcal/
 │   ├── __init__.py
@@ -62,16 +61,16 @@ medcal/
 ├── .gitignore
 ├── LICENSE
 ├── README.md
-└── pyproject.toml
+├── pyproject.toml
+└── requirements-experiment.txt
 ```
 
-尚未实现的模块（`cli.py`、`data.py`、`models.py`、`train.py`、`calibrate.py`、`selective.py`、`corruptions.py`、`plots.py`）已列在 [`docs/architecture.md`](docs/architecture.md) 的路线图中，不提交空壳实现。
+训练、评估与预测入口见 [`src/medcal/cli.py`](src/medcal/cli.py)，批量入口见 [`scripts/README.md`](scripts/README.md)。
 
 ## 环境要求
 
-- Python 3.10 或 3.11
-- PyTorch 2.x + torchvision
-- CUDA 11.8 / 12.x（GPU 模式）
+- Python 3.10 至 3.12，正式实验使用 Python 3.12.7。
+- 正式实验使用 PyTorch 2.9.0、torchvision 0.24.0 和 CUDA 12.6。实际依赖版本见 [环境快照](requirements-experiment.txt)。
 - 已验证的硬件：RTX 4060 Laptop 8 GB（项目建议 4–8 GB）
 
 ## 安装
@@ -81,21 +80,20 @@ python -m venv .venv
 source .venv/Scripts/activate   # Windows Git Bash
 python -m pip install --upgrade pip
 
-# 按 pytorch.org 选择与本机驱动匹配的 CUDA 轮子；下面以 cu128 为例
-python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-
-python -m pip install -e ".[dev]"
+# 正式实验使用 CUDA 12.6 轮子
+python -m pip install -r requirements-experiment.txt --extra-index-url https://download.pytorch.org/whl/cu126
+python -m pip install --no-deps -e ".[dev]"
 ```
 
 ## 数据准备
 
-PneumoniaMNIST 由 MedMNIST 官方包提供，原始文件不进入 Git：
+在仓库根目录运行划分入口，由 MedMNIST 官方包下载数据到 `data/raw/`，使用固定种子生成分层划分。
 
 ```bash
-python -c "from medmnist import PneumoniaMNIST; PneumoniaMNIST(split='train', download=True, size=64)"
+python scripts/make_splits.py --config configs/base.yaml
 ```
 
-正式的数据下载、train/calib 分层划分脚本在 Day 2 提供，划分索引将写入 `data/splits/pneumonia.json`。数据来源、许可证与四段划分规则见 [`data/README.md`](data/README.md) 和 [`docs/protocol.md`](docs/protocol.md)。
+划分索引位于 `data/splits/pneumonia.json`。数据来源、许可证与四段划分规则见 [`data/README.md`](data/README.md) 和 [`docs/protocol.md`](docs/protocol.md)。
 
 ## 快速开始
 
@@ -108,12 +106,12 @@ ruff format --check .
 pytest -q
 ```
 
-训练、校准、评估命令在入口实现后补充：
+完整复现使用 GPU。在新解压副本中，先将随包提供的 `results/raw` 历史日志目录移到备份位置，再运行以下命令。批处理会检查已有运行目录是否带有完整检查点。
 
 ```bash
-python -m medcal.cli train --config configs/pneumonia_bsce.yaml --seed 0
-python -m medcal.cli calibrate --run results/raw/pneumonia_bsce_s0
-python -m medcal.cli evaluate --run results/raw/pneumonia_bsce_s0 --split test
+python scripts/run_matrix.py --matrix configs/matrix.yaml
+python scripts/summarize_matrix.py --split test --out results/tables/test
+python scripts/analyze_stage.py
 ```
 
 ## 实验协议（摘要）
@@ -128,13 +126,13 @@ python -m medcal.cli evaluate --run results/raw/pneumonia_bsce_s0 --split test
 
 ## 主要结果
 
-待主矩阵完成后由 `scripts/aggregate.py` 从原始结果生成，不手工抄写数字。
+主矩阵应生成 12 组训练和校准记录。主表、逐种子结果和曲线见 [测试集结果](results/tables/test)，消融、耗时和自定义扰动见 [附加分析](results/tables/analysis)。四项拓展的运行命令、官方数据来源及预期输出见 [优秀拓展实验](docs/excellent_extensions.md)。
 
 ## 开发与贡献
 
 本项目为个人课程项目，作者：Fengyulide。仓库使用短生命周期分支和 Pull Request，提交信息采用 Conventional Commits。
 
-**生成式 AI 使用**：仓库脚手架由 AI 辅助生成；提交者需逐行理解、运行测试并在最终报告中说明 AI 的使用范围与人工核验方式。
+生成式 AI 的使用范围与核验方式见课程报告附录。
 
 ## 数据与第三方代码来源
 

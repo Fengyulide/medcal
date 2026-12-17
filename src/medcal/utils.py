@@ -10,7 +10,7 @@ import torch
 
 
 def seed_everything(seed: int) -> None:
-    """Seed Python, NumPy, PyTorch and CUDA for reproducible runs."""
+    """设置 Python、NumPy、PyTorch 和 CUDA 的随机种子。"""
     os.environ["PYTHONHASHSEED"] = str(seed)
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     random.seed(seed)
@@ -23,7 +23,7 @@ def seed_everything(seed: int) -> None:
 
 
 def get_git_commit(short: bool = True) -> str:
-    """Return the current git commit, or ``"unknown"`` outside a repository."""
+    """返回当前 Git 提交号，目录不属于仓库时返回 ``"unknown"``。"""
     command = ["git", "rev-parse", "--short", "HEAD"]
     if not short:
         command = ["git", "rev-parse", "HEAD"]
@@ -38,7 +38,7 @@ def get_git_commit(short: bool = True) -> str:
 
 
 def get_env_info() -> dict[str, str]:
-    """Collect runtime information recorded next to every run."""
+    """收集随每次实验运行保存的环境信息。"""
     cuda_available = torch.cuda.is_available()
     return {
         "python": platform.python_version(),

@@ -1,4 +1,4 @@
-"""Evaluate the completed matrix and generate reproducible tables and figures."""
+"""评估已完成的实验矩阵，并生成结果表和图。"""
 
 from __future__ import annotations
 
@@ -22,12 +22,12 @@ from matplotlib import pyplot as plt  # noqa: E402
 
 
 def read_json(path: Path) -> dict:
-    """Read an experiment artifact."""
+    """读取实验结果文件。"""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write_csv(path: Path, rows: list[dict]) -> None:
-    """Write rows using the first row's column order."""
+    """按首行的字段顺序写入数据。"""
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
@@ -35,7 +35,7 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 
 
 def completed_runs(matrix: Path) -> list[tuple[Path, str, int]]:
-    """Validate every matrix entry before any final test evaluation."""
+    """开始最终测试评估前核对矩阵中的所有训练产物。"""
     runs = []
     missing = []
     for entry in yaml.safe_load(matrix.read_text(encoding="utf-8"))["runs"]:
@@ -54,7 +54,7 @@ def completed_runs(matrix: Path) -> list[tuple[Path, str, int]]:
 
 
 def build_rows(runs: list[tuple[Path, str, int]], split: str) -> list[dict]:
-    """Make one flat row for each seed and calibration variant."""
+    """为每个种子及温度缩放设置生成一行结果。"""
     rows = []
     for run, method, seed in runs:
         result_path = run / f"evaluation_{split}.json"
@@ -95,7 +95,7 @@ def build_rows(runs: list[tuple[Path, str, int]], split: str) -> list[dict]:
 
 
 def aggregate(rows: list[dict]) -> list[dict]:
-    """Summarize across independent training seeds."""
+    """按独立训练种子汇总指标。"""
     groups = defaultdict(list)
     for row in rows:
         groups[(row["method"], row["variant"])].append(row)
@@ -112,7 +112,7 @@ def aggregate(rows: list[dict]) -> list[dict]:
 
 
 def plot_curves(runs: list[tuple[Path, str, int]], split: str, out: Path) -> None:
-    """Plot seed-mean risk curves and per-seed reliability diagnostics."""
+    """绘制种子平均风险曲线及各个种子的可靠性图。"""
     grouped = defaultdict(list)
     fig, axes = plt.subplots(
         2,
@@ -178,7 +178,7 @@ def plot_curves(runs: list[tuple[Path, str, int]], split: str, out: Path) -> Non
 
 
 def main() -> None:
-    """Run the requested evaluation after checking all training artifacts."""
+    """检查所有训练产物后运行指定评估。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--matrix", type=Path, default=Path("configs/matrix.yaml"))
     parser.add_argument("--split", choices=("val", "test"), required=True)

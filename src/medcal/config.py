@@ -18,7 +18,7 @@ def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any
 
 
 def load_config(path: str | Path) -> dict[str, Any]:
-    """Load a YAML config, resolving an optional ``_base_`` file recursively."""
+    """读取 YAML 配置，并递归解析可选的 ``_base_`` 继承文件。"""
     config_path = Path(path).resolve()
     with config_path.open(encoding="utf-8") as handle:
         raw = yaml.safe_load(handle) or {}

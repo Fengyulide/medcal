@@ -1,4 +1,4 @@
-"""Report paired test-sample uncertainty and high-confidence model errors."""
+"""报告测试样本配对重采样结果和高置信度误判。"""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from medcal.metrics import aurc, expected_calibration_error, nll
 
 
 def prediction_metrics(probs: np.ndarray, labels: np.ndarray) -> np.ndarray:
-    """Score calibration and selective risk for a fixed sample."""
+    """计算给定样本的校准指标和选择性风险。"""
     ece, _ = expected_calibration_error(probs, labels, n_bins=15)
     return np.array([ece, nll(probs, labels), aurc(probs, labels)])
 
@@ -20,7 +20,7 @@ def prediction_metrics(probs: np.ndarray, labels: np.ndarray) -> np.ndarray:
 def compare(
     baseline: np.ndarray, candidate: np.ndarray, labels: np.ndarray, draws: int
 ) -> list[tuple[str, float, float, float]]:
-    """Bootstrap paired candidate-minus-baseline metric differences."""
+    """用配对 Bootstrap 估计候选模型减去基线模型的指标差值区间。"""
     if draws < 2:
         raise ValueError("At least two bootstrap draws are required")
     rng = np.random.default_rng(2026)
@@ -41,7 +41,7 @@ def compare(
 def high_confidence_errors(
     probs: np.ndarray, labels: np.ndarray, limit: int = 10
 ) -> list[tuple[int, int, int, float]]:
-    """Rank incorrect predictions by confidence and keep their split indices."""
+    """对误判按置信度排序，保留其在数据划分中的索引。"""
     predicted = probs.argmax(axis=1)
     scores = probs.max(axis=1)
     errors = np.flatnonzero(predicted != labels)
@@ -52,7 +52,7 @@ def high_confidence_errors(
 
 
 def main() -> None:
-    """Analyze paired predictions previously exported by the evaluator."""
+    """分析评估脚本已导出的配对预测。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--candidate", type=Path, required=True)

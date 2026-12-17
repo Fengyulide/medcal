@@ -1,24 +1,12 @@
 # 实验记录
 
-每个 run 一行，字段与课程指导书 9.3 节一致。结果数字必须能追溯到 `results/raw/<run_id>/`。
+主实验包含 CE、Focal、BSCE-GRA 和去停止梯度消融，各使用种子 0、1、2。实验矩阵位于 configs/matrix.yaml，每组运行的配置与日志位于 results/raw/。
 
-| 实验编号 | 研究问题 | 唯一改动 | 环境与命令 | 结果 | 判断 |
-|---|---|---|---|---|---|
-| M1 | CE 基线在 seed 0 下是否正常收敛 | 无（基线） | TODO | TODO | TODO |
-| M2 | 种子波动 | seed 1 | TODO | TODO | TODO |
-| M3 | 种子波动 | seed 2 | TODO | TODO | TODO |
-| M4 | Focal 与 CE 的校准差异 | 损失改为 Focal | TODO | TODO | TODO |
-| M5 | 种子波动 | seed 1 | TODO | TODO | TODO |
-| M6 | 种子波动 | seed 2 | TODO | TODO | TODO |
-| M7 | BSCE-GRA 是否降低 ECE | 损失改为 BSCE-GRA | TODO | TODO | TODO |
-| M8 | 种子波动 | seed 1 | TODO | TODO | TODO |
-| M9 | 种子波动 | seed 2 | TODO | TODO | TODO |
-| A1 | 去掉 stop-gradient 的影响 | `detach: false` | TODO | TODO | TODO |
-| A2 | 种子波动 | seed 1 | TODO | TODO | TODO |
-| A3 | 种子波动 | seed 2 | TODO | TODO | TODO |
+| 结果 | 位置 |
+|---|---|
+| 干净测试集逐种子指标 | results/tables/test/per_seed.csv |
+| 均值、标准差及固定覆盖率风险 | results/tables/test/summary.csv |
+| 各类别误判、停止梯度消融、推理时间及自定义扰动 | results/tables/analysis/ |
+| 官方扰动、类别级校准及置信分数比较 | results/tables/excellent_extensions/ |
 
-## 记录规则
-
-- 每次 run 保存解析后的完整配置、环境信息、git commit、训练日志、指标、预测和耗时。
-- 失败或发散的 run 也要保留，并在“判断”列写明原因。
-- 主表由 `scripts/aggregate.py` 从原始结果生成，禁止手抄。
+正式实验统一用 FP32、批大小 128 和单进程数据加载。测试集评估使用第 100 轮检查点，温度和拒识阈值在校准集拟合。配对 Bootstrap 的比较对象及生成命令见[拓展实验](excellent_extensions.md)。
