@@ -1,4 +1,4 @@
-"""Run the training matrix without touching the final test split."""
+"""运行训练矩阵，训练阶段只用训练集、验证集和校准集。"""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from medcal.train import run_training
 
 
 def main() -> None:
-    """Train and calibrate each run selected from the matrix."""
+    """训练并校准实验矩阵中选定的运行。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--matrix", type=Path, default=Path("configs/matrix.yaml"))
     parser.add_argument("--id", action="append", help="Select one or more run IDs")
@@ -46,7 +46,7 @@ def main() -> None:
 
 
 def is_complete(run_dir: Path, config: dict) -> bool:
-    """Require matching configuration and final artifacts before skipping training."""
+    """配置一致且训练产物齐备时才跳过训练。"""
     artifacts = (
         "config.yaml",
         "train_log.jsonl",

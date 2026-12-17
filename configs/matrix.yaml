@@ -1,6 +1,4 @@
-# P0 main matrix: 3 losses x 3 seeds, plus the stop-gradient ablation.
-# P1 runs (capacity control, corruptions, DermaMNIST) are added after the Day 4
-# go/no-go check described in the weekly plan.
+# 三种损失及停止梯度消融，每种设置使用三个随机种子。
 runs:
   - id: M1
     config: pneumonia_ce.yaml

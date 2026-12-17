@@ -1,4 +1,4 @@
-"""Analyze the frozen PneumoniaMNIST matrix without retraining or refitting."""
+"""使用固定模型和校准参数分析 PneumoniaMNIST 实验矩阵。"""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ METHODS = ("ce", "focal", "bsce", "bsce_nodetach")
 
 
 def write_rows(name: str, rows: list[dict]) -> None:
-    """Write one reproducible analysis table."""
+    """写出一张分析结果表。"""
     with (OUTPUT / name).open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
@@ -29,7 +29,7 @@ def write_rows(name: str, rows: list[dict]) -> None:
 
 
 def corruption_inputs(images: torch.Tensor, mean: float, std: float) -> dict:
-    """Apply deterministic pixel-space perturbations before normalization."""
+    """在归一化前施加确定性的像素扰动。"""
     generator = torch.Generator().manual_seed(2026)
     noise = torch.randn(images.shape, generator=generator)
     inputs = {"clean": images}
@@ -43,7 +43,7 @@ def corruption_inputs(images: torch.Tensor, mean: float, std: float) -> dict:
 
 
 def error_rows(probs: np.ndarray, labels: np.ndarray, **run: object) -> list[dict]:
-    """Count all errors and confidence >= .90 errors by true class."""
+    """按真实类别统计全部误判及置信度至少为 0.90 的误判。"""
     wrong = probs.argmax(axis=1) != labels
     confident_wrong = wrong & (probs.max(axis=1) >= 0.90)
     return [
@@ -61,7 +61,7 @@ def error_rows(probs: np.ndarray, labels: np.ndarray, **run: object) -> list[dic
 
 @torch.inference_mode()
 def benchmark(model: torch.nn.Module, image: torch.Tensor) -> dict:
-    """Time 200 FP32 CUDA forwards after 100 warmups, excluding transfers."""
+    """预热 100 次后计量 200 次 CUDA FP32 前向的耗时，排除数据传输。"""
     starts = [torch.cuda.Event(enable_timing=True) for _ in range(200)]
     ends = [torch.cuda.Event(enable_timing=True) for _ in starts]
     for _ in range(100):
@@ -85,7 +85,7 @@ def benchmark(model: torch.nn.Module, image: torch.Tensor) -> dict:
 
 @torch.inference_mode()
 def main() -> None:
-    """Export test error counts, ablation intervals, stress tests, and latency."""
+    """导出测试误判计数、消融置信区间、压力测试与推理延迟。"""
     OUTPUT.mkdir(parents=True, exist_ok=True)
     split = json.loads(Path("data/splits/pneumonia.json").read_text(encoding="utf-8"))
     with np.load("data/raw/pneumoniamnist_64.npz") as raw:

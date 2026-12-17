@@ -1,4 +1,4 @@
-"""Build the train/calib split and freeze train-only normalization statistics."""
+"""划分训练集和校准集，固定仅由训练集计算的归一化统计量。"""
 
 from __future__ import annotations
 

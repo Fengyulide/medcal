@@ -11,7 +11,7 @@ def build_model(
         raise ValueError(f"Unsupported model: {name}")
 
     model = resnet18(weights=None, num_classes=num_classes)
-    # CIFAR-style stem keeps 64x64 resolution through layer1.
+    # 采用 CIFAR 风格的输入层，使特征图在 layer1 保持 64×64 分辨率。
     model.conv1 = nn.Conv2d(
         in_channels, 64, kernel_size=3, stride=1, padding=1, bias=False
     )
